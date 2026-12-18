@@ -11,9 +11,14 @@ app.use(helmet());
 app.use(cors());
 app.use(express.json());
 const requestRoutes = require("./routes/requestRoutes");
+const donationRoutes = require("./routes/donationRoutes");
+const missionRoutes = require("./routes/missionRoutes");
+const userRoutes = require("./routes/userRoutes");
 
 app.use("/api/requests", requestRoutes);
-
+app.use("/api/donations", donationRoutes);
+app.use("/api/missions", missionRoutes);
+app.use("/api/users", userRoutes);
 // Basic route
 app.get("/", (req, res) => {
     res.status(200).json({
