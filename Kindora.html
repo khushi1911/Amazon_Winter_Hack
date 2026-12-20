@@ -1,0 +1,544 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Kindora</title>
+<meta name="claude:search" content="Cozy winter holiday web app for Kindora, a neighbourhood kindness platform. Type a community need and the app turns it into missions with ranked helper matches, then post it to a wish board, pledge gifts, and rally volunteers. Cute classic Christmas look with falling snow, string lights, candy-cane progress bars and a snowman, in light and night themes.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@400;700&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* Layout: string lights, sticky header with tabs, then one view at a time (home with the wish maker, wish board, gifts, missions), snowy-hill footer. Snow falls on a canvas behind everything. */
+:root{
+  --bg:#EAF3FA; --sky:#CDE4F4; --surface:#FFFFFF; --paper:#FFF7EA; --ink:#1D2B3C; --muted:#566A7E; --line:#CBDBE7;
+  --btn:#C42B3A; --btn-ink:#FFFFFF; --red:#B71F2E; --pine:#1B6A4D; --tree:#2A7D5B; --gold:#F0B33C; --gold-ink:#3A2600; --focus:#2B6CB0;
+  --flake:rgba(255,255,255,.96); --flake-edge:rgba(110,160,200,.6); --hill:#FFFFFF; --snowman:#FFFFFF;
+  --red-bg:#FBDDE0; --red-fg:#8E1623; --gold-bg:#FFEDC2; --gold-fg:#6B4700; --green-bg:#D5F0E3; --green-fg:#0F5A3C;
+  --blue-bg:#D9EBFA; --blue-fg:#1B4F7C; --grey-bg:#E6ECF1; --grey-fg:#46586A;
+  --display:"Mountains of Christmas","Chalkboard SE","Comic Sans MS",cursive;
+  --body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E1828; --sky:#17294B; --surface:#16243A; --paper:#1C2D47; --ink:#EAF2FA; --muted:#A5B8CC; --line:#2C4260;
+  --red:#FF8A93; --pine:#6FE0B0; --tree:#3FA77B; --focus:#F0B33C;
+  --flake:rgba(255,255,255,.85); --flake-edge:rgba(255,255,255,0); --hill:#27405F; --snowman:#EAF3FB;
+  --red-bg:#4A1B22; --red-fg:#FFB3BA; --gold-bg:#4A3A12; --gold-fg:#FFDB85; --green-bg:#14432F; --green-fg:#9AEBC8;
+  --blue-bg:#1D3C5E; --blue-fg:#A9D4F7; --grey-bg:#25364B; --grey-fg:#B7C7D6; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1828; --sky:#17294B; --surface:#16243A; --paper:#1C2D47; --ink:#EAF2FA; --muted:#A5B8CC; --line:#2C4260;
+  --red:#FF8A93; --pine:#6FE0B0; --tree:#3FA77B; --focus:#F0B33C;
+  --flake:rgba(255,255,255,.85); --flake-edge:rgba(255,255,255,0); --hill:#27405F; --snowman:#EAF3FB;
+  --red-bg:#4A1B22; --red-fg:#FFB3BA; --gold-bg:#4A3A12; --gold-fg:#FFDB85; --green-bg:#14432F; --green-fg:#9AEBC8;
+  --blue-bg:#1D3C5E; --blue-fg:#A9D4F7; --grey-bg:#25364B; --grey-fg:#B7C7D6; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg) linear-gradient(var(--sky),var(--bg) 520px) no-repeat;color:var(--ink);font:16px/1.55 var(--body)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
+h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;line-height:1.05;text-wrap:balance}
+p{margin:0}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1100px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.page{position:relative;z-index:1}
+.eyebrow{font:800 12px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--pine)}
+svg.i{width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* string lights */
+.lights{height:28px;background-repeat:repeat-x;background-position:0 0;background-size:240px 28px;animation:glow 3.2s ease-in-out infinite alternate}
+@keyframes glow{from{opacity:.78}to{opacity:1}}
+
+/* header */
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:2px dashed var(--line)}
+.bar-in{display:flex;align-items:center;gap:14px;padding-block:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:8px;text-decoration:none;font:700 32px/1 var(--display);color:var(--red)}
+.brand svg{width:30px;height:30px;color:var(--pine);stroke-width:2}
+nav.tabs{display:flex;gap:6px;margin-inline:auto;min-width:0;overflow-x:auto;scrollbar-width:none}
+nav.tabs a{text-decoration:none;font-weight:800;font-size:15px;padding:8px 14px;border-radius:999px;color:var(--muted);white-space:nowrap}
+nav.tabs a:hover{background:var(--grey-bg);color:var(--ink)}
+nav.tabs a[aria-current="page"]{background:var(--pine);color:#fff}
+:root[data-theme="dark"] nav.tabs a[aria-current="page"]{color:#08281C}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) nav.tabs a[aria-current="page"]{color:#08281C}}
+.acts{display:flex;gap:8px;align-items:center}
+@media (max-width:760px){nav.tabs{order:3;flex:1 0 100%;margin:0}.acts{margin-left:auto}}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;border:2px solid var(--btn);background:var(--btn);color:var(--btn-ink);font-weight:800;font-size:15px;padding:10px 18px;border-radius:999px;text-decoration:none;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.btn[disabled]{opacity:.6;cursor:wait}
+.btn.alt{background:transparent;color:var(--pine);border-color:var(--pine);box-shadow:none}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:var(--gold-ink)}
+.btn.sm{padding:6px 13px;font-size:13px;box-shadow:none}
+.ghost{background:none;border:2px solid var(--line);border-radius:999px;padding:7px 12px;cursor:pointer;font-weight:700;font-size:13px;display:inline-flex;gap:6px;align-items:center}
+.ghost:hover{border-color:var(--pine)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:24px;align-items:center;padding-block:40px 20px}
+.hero h1{font-size:clamp(2.7rem,7vw,4.9rem);margin-top:12px;color:var(--ink)}
+.hero h1 em{font-style:normal;color:var(--red)}
+.lede{font-size:1.15rem;color:var(--muted);max-width:52ch;margin-top:16px}
+.hero .cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.scene{width:100%;max-width:380px;justify-self:center;height:auto}
+.scene .hill{fill:var(--hill);stroke:var(--line);stroke-width:3}
+.scene .snow{fill:var(--snowman);stroke:var(--line);stroke-width:3}
+.scene .tree{fill:var(--tree)}
+@media (max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}.scene{max-width:260px}}
+
+/* panels */
+.panel{background:var(--surface);border:2px solid var(--line);border-radius:26px;padding:24px;min-width:0}
+.panel.stitch{outline:2px dashed var(--line);outline-offset:-10px}
+.ribbon{height:12px;border-radius:999px;background:repeating-linear-gradient(-45deg,var(--btn) 0 12px,#fff 12px 24px);margin:0 0 22px}
+.maker{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px;margin-top:16px}
+.maker>div{min-width:0}
+.maker h2{font-size:2rem;margin-bottom:12px}
+label.lab{display:block;font-weight:800;font-size:14px;margin-bottom:6px}
+textarea,input[type=text],input[type=email],input[type=password],input[type=number],select{width:100%;border:2px solid var(--line);border-radius:16px;background:var(--paper);padding:10px 14px;min-height:46px}
+textarea{min-height:130px;resize:vertical;line-height:1.5}
+textarea:focus,input:focus,select:focus{border-color:var(--pine)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-block:12px 16px}
+.chip{border:2px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer;text-align:left}
+.chip:hover,.chip[aria-pressed="true"]{border-color:var(--pine);background:var(--green-bg);color:var(--green-fg)}
+.fine{font-size:13px;color:var(--muted)}
+.out{display:flex;flex-direction:column;gap:14px;background:var(--paper);border-radius:20px;padding:18px;border:2px dashed var(--line)}
+.out .sum{font:700 1.5rem/1.15 var(--display)}
+.empty{color:var(--muted);text-align:center;padding:26px 8px}
+.empty svg{width:44px;height:44px;color:var(--pine);margin-bottom:6px}
+.chain{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.mission{background:var(--surface);border-radius:16px;padding:14px;border:2px solid var(--line)}
+.mission h3{font:800 1rem/1.3 var(--body)}
+.mod{display:block;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--pine);margin-bottom:2px}
+.match{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;margin-top:10px;align-items:center}
+.match small{grid-column:1/-1;color:var(--muted);font-size:12.5px}
+.match b{overflow-wrap:anywhere}
+.score{font-weight:800;font-variant-numeric:tabular-nums;color:var(--pine)}
+.meter{grid-column:1/-1;height:8px;background:var(--grey-bg);border-radius:99px;overflow:hidden}
+.meter i{display:block;height:100%;border-radius:99px;background:var(--pine)}
+@media (prefers-reduced-motion:no-preference){.meter i,.cane i{transition:width .6s ease}}
+@media (max-width:820px){.maker{grid-template-columns:minmax(0,1fr)}.panel{padding:18px}}
+
+/* pills */
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;letter-spacing:.03em;white-space:nowrap}
+.p-red{background:var(--red-bg);color:var(--red-fg)}.p-gold{background:var(--gold-bg);color:var(--gold-fg)}.p-green{background:var(--green-bg);color:var(--green-fg)}
+.p-blue{background:var(--blue-bg);color:var(--blue-fg)}.p-grey{background:var(--grey-bg);color:var(--grey-fg)}
+
+/* sections */
+section.blk{padding-block:44px 8px}
+section.blk>h2,.head h2{font-size:clamp(2rem,4.5vw,3rem)}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.intro{color:var(--muted);max-width:60ch;margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+.mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:20px}
+.mod-c{background:var(--surface);border:2px solid var(--line);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.mod-c .ic{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--green-bg);color:var(--green-fg)}
+.mod-c .ic svg{width:28px;height:28px}
+.mod-c.paid .ic{background:var(--red-bg);color:var(--red-fg)}
+.mod-c h3{font-size:1.7rem}
+.mod-c p{color:var(--muted);font-size:15px}
+.weights{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.weights div{background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:10px 16px;font-weight:700;font-size:14px}
+.weights b{font:700 1.6rem/1 var(--display);color:var(--red);margin-right:6px}
+.helper{background:var(--surface);border:2px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.helper h3{font:800 1rem/1.3 var(--body)}
+.helper .row{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+
+/* wish tags */
+.card{background:var(--surface);border:2px solid var(--line);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:10px;position:relative;min-width:0}
+.tag{padding-top:30px}
+.tag::before{content:"";position:absolute;top:10px;right:18px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:2px solid var(--line)}
+.card h3{font-size:1.7rem}
+.card .desc{color:var(--muted);font-size:14.5px;overflow-wrap:anywhere}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.meta{font-size:13px;color:var(--muted)}
+.cane{display:flex;align-items:center;gap:10px}
+.cane .track{flex:1;height:14px;border-radius:99px;background:var(--grey-bg);overflow:hidden;border:2px solid var(--line)}
+.cane i{display:block;height:100%;background:repeating-linear-gradient(-45deg,var(--btn) 0 8px,#fff 8px 16px)}
+.cane span{font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.card .row.end{margin-top:auto;padding-top:4px}
+.filters{display:flex;flex-direction:column;gap:10px;margin-bottom:20px}
+.filters .row>b{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);min-width:64px}
+select.sm{width:auto;min-height:34px;padding:4px 10px;font-size:13px;border-radius:999px}
+.stepper{display:flex;gap:6px;flex-wrap:wrap}
+.list{display:flex;flex-direction:column;gap:12px}
+.item{background:var(--surface);border:2px solid var(--line);border-radius:20px;padding:14px 16px;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center}
+.item .ic{width:44px;height:44px;border-radius:50%;background:var(--red-bg);color:var(--red-fg);display:grid;place-items:center}
+.item h3{font:800 1rem/1.3 var(--body)}
+.item .stepper{justify-content:flex-end}
+@media (max-width:640px){.item{grid-template-columns:44px minmax(0,1fr)}.item .stepper{grid-column:1/-1;justify-content:flex-start}}
+.vols{display:flex;gap:6px;flex-wrap:wrap}
+.vols span{background:var(--green-bg);color:var(--green-fg);border-radius:999px;padding:3px 11px;font-size:13px;font-weight:700}
+.inline{display:flex;gap:8px}
+.inline input{min-height:38px;padding:6px 12px}
+details{background:var(--paper);border-radius:16px;padding:10px 14px;border:2px dashed var(--line)}
+summary{cursor:pointer;font-weight:800;font-size:14px}
+details .chain{margin-top:12px}
+.none{color:var(--muted);font-size:14px}
+.err{background:var(--red-bg);color:var(--red-fg);padding:10px 14px;border-radius:14px;font-weight:700;font-size:14px}
+
+/* dialog + toast */
+dialog{border:0;border-radius:26px;padding:0;background:var(--surface);color:var(--ink);width:min(480px,calc(100vw - 32px));max-height:calc(100dvh - 32px);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,24,48,.6)}
+dialog form{padding:24px;display:flex;flex-direction:column;gap:14px}
+dialog h2{font-size:2.1rem}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media (max-width:420px){.two{grid-template-columns:minmax(0,1fr)}}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,40px);opacity:0;background:var(--pine);color:#fff;font-weight:800;padding:12px 20px;border-radius:999px;z-index:40;max-width:calc(100vw - 32px);text-align:center;transition:.3s;pointer-events:none}
+:root[data-theme="dark"] .toast{color:#08281C}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .toast{color:#08281C}}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* footer */
+footer{position:relative;z-index:1;margin-top:56px}
+footer svg.hills{display:block;width:100%;height:90px}
+footer .hills path{fill:var(--hill);stroke:var(--line);stroke-width:2}
+.foot{background:var(--hill);padding-block:6px 28px;border-top:0}
+.stats{display:flex;gap:26px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.stats .n{display:flex;gap:22px;flex-wrap:wrap}
+.stats b{font:700 2rem/1 var(--display);color:var(--red);display:block}
+.stats span{font-size:13px;color:var(--muted);font-weight:700}
+@media (prefers-reduced-motion:reduce){.lights{animation:none}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-flake" viewBox="0 0 24 24"><path d="M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5"/></symbol>
+    <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M2 6h20v3H2zM12 6v15M12 6C10 2 6 3 7.5 5.5 8.3 6.700 12 6 12 6zM12 6c2-4 6-3 4.500-.5C15.700 6.700 12 6 12 6z"/></symbol>
+    <symbol id="i-mitten" viewBox="0 0 24 24"><rect x="6" y="8" width="11" height="10" rx="5"/><path d="M6 13l-2.500-2.200a1.800 1.800 0 0 1 2.700-2.300L8 10"/><rect x="6" y="18" width="11" height="3.500" rx="1.500"/></symbol>
+    <symbol id="i-bowl" viewBox="0 0 24 24"><path d="M3 11h18a9 9 0 0 1-18 0zM8 7c0-1.500 1.500-1.500 1.500-3M13 7c0-1.500 1.500-1.500 1.500-3"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.400-7-10a4 4 0 0 1 7-2.500A4 4 0 0 1 19 10c0 5.600-7 10-7 10z"/></symbol>
+    <symbol id="i-truck" viewBox="0 0 24 24"><path d="M2 6h11v10H2zM13 9.500h4l3.500 3.500V16H13z"/><circle cx="6" cy="18" r="2"/><circle cx="16.500" cy="18" r="2"/></symbol>
+    <symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 2l5 6h-3l4 5h-4l3 4H7l3-4H6l4-5H7z"/><path d="M12 17v5"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.700 5.600 6.100.9-4.400 4.300 1 6.100L12 17l-5.400 2.900 1-6.100L3.200 9.500l6.100-.9z"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.500A8 8 0 0 1 9.500 4 8 8 0 1 0 20 14.500z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500L19 19M5 19l1.500-1.500M17.500 6.500L19 5"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  </defs>
+</svg>
+
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="page">
+  <div class="lights" id="lights" aria-hidden="true"></div>
+  <header class="top"><div class="wrap bar-in">
+    <a class="brand" href="#home" aria-label="Kindora home"><svg class="i"><use href="#i-flake"/></svg>Kindora</a>
+    <nav class="tabs" id="tabs" aria-label="Main">
+      <a href="#home" data-v="home">Make a wish</a>
+      <a href="#wishes" data-v="wishes">Wish board</a>
+      <a href="#gifts" data-v="gifts">Gifts</a>
+      <a href="#missions" data-v="missions">Missions</a>
+    </nav>
+    <div class="acts">
+      <button class="ghost" id="who" type="button" data-act="join"><svg class="i"><use href="#i-user"/></svg><span id="whoTxt">Join in</span></button>
+      <button class="ghost" id="theme" type="button" data-act="theme" aria-label="Switch day or night theme"><svg class="i"><use href="#i-moon"/></svg></button>
+    </div>
+  </div></header>
+
+  <main id="view"></main>
+
+  <footer>
+    <svg class="hills" viewBox="0 0 1200 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90V50C120 14 240 14 360 44S600 76 760 40 1040 6 1200 38V90z"/></svg>
+    <div class="foot"><div class="wrap stats">
+      <div class="n" id="stats"></div>
+      <div class="fine" style="max-width:46ch">Runs in your browser with sample data, using the same routes and rules as the Kindora API. Nothing leaves this page.
+        <button class="ghost" type="button" data-act="reset" style="margin-left:6px">Reset the village</button></div>
+    </div></div>
+  </footer>
+</div>
+<dialog id="dlg"></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ---------- config ---------- */
+// Leave empty to use the built-in demo backend. Set to your Express server (for example "http://localhost:5000/api") to use the real API.
+const API_BASE="";
+const LOC={name:"Indiranagar",lat:12.9784,lng:77.6408};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36));
+const ago=iso=>{const m=Math.max(0,Math.round((Date.now()-new Date(iso))/6e4));if(m<1)return"just now";if(m<60)return m+" min ago";const h=Math.round(m/60);if(h<24)return h+" h ago";return Math.round(h/24)+" d ago"};
+const ic=(n,c="")=>`<svg class="i ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const pill=(t,c)=>`<span class="pill p-${c}">${esc(t)}</span>`;
+
+/* ---------- AI: need to mission + smart kindness matching (ported from the Kindora backend) ---------- */
+const PROVIDERS=[
+ {id:"d1",name:"Asha",kind:"donor",offers:["Blankets"],lat:12.9719,lng:77.6412,availableNow:true,capacity:60,rating:4.8},
+ {id:"d2",name:"Ravi",kind:"donor",offers:["Blankets","Clothes"],lat:12.90,lng:77.50,availableNow:false,capacity:10,rating:4.0},
+ {id:"d3",name:"Sunita",kind:"donor",offers:["Warm clothes","Shoes","Toys","Books"],lat:12.935,lng:77.614,availableNow:true,capacity:40,rating:4.7},
+ {id:"r1",name:"Spice Garden Restaurant",kind:"restaurant",offers:["Food","Meals"],lat:12.9784,lng:77.6408,availableNow:true,capacity:100,rating:4.5},
+ {id:"r2",name:"Annapurna Mess",kind:"restaurant",offers:["Food","Meals","Rice"],lat:12.9352,lng:77.6245,availableNow:true,capacity:250,rating:4.3},
+ {id:"v1",name:"Meera",kind:"volunteer",offers:["volunteer"],lat:12.975,lng:77.64,availableNow:true,capacity:1,rating:4.9},
+ {id:"v2",name:"Karthik",kind:"volunteer",offers:["volunteer"],lat:12.99,lng:77.59,availableNow:false,capacity:1,rating:4.4},
+ {id:"w1",name:"Imran (tempo driver)",kind:"worker",offers:["transport"],lat:12.96,lng:77.62,availableNow:true,capacity:1,rating:4.6}
+];
+const KW={blanket:["warmth","Blankets"],blankets:["warmth","Blankets"],sweater:["warmth","Warm clothes"],sweaters:["warmth","Warm clothes"],jacket:["warmth","Warm clothes"],jackets:["warmth","Warm clothes"],clothes:["warmth","Clothes"],shoes:["warmth","Shoes"],food:["food","Food"],meals:["food","Meals"],rice:["food","Rice"],toys:["essentials","Toys"],books:["essentials","Books"]};
+const HI=["urgent","asap","tonight","today","immediately","emergency"],MD=["tomorrow","this week","soon"];
+const urgOf=t=>HI.some(w=>t.includes(w))?"high":MD.some(w=>t.includes(w))?"medium":"low";
+function placeOf(t){const m=t.match(/\b(?:in|at|near)\s+([a-z][a-z\s]{2,30}?)(?:[,.]|\s+(?:need|needs|for|we|by)|$)/i);return m?m[1].trim():null}
+function itemsOf(t){const out=[],seen=new Set(),ws=t.split(/\s+/);
+ ws.forEach((w,i)=>{const k=KW[w.replace(/[^a-z]/g,"")];if(!k||seen.has(k[1]))return;seen.add(k[1]);let q=1;
+  for(let j=Math.max(0,i-2);j<i;j++){const n=parseInt(ws[j],10);if(!isNaN(n))q=n}
+  out.push({name:k[1],category:k[0],quantity:q})});return out}
+function parseRequest(text){const low=text.toLowerCase(),items=itemsOf(low),place=placeOf(text)||LOC.name,ms=[];
+ for(const it of items)ms.push(it.category==="food"?{type:"food_rescue",module:"Leftover Legends",title:`Arrange ${it.quantity} ${it.name}`,needs:it.name,quantity:it.quantity}
+  :{type:"donation",module:"Warmth Exchange",title:`Donate ${it.quantity} ${it.name}`,needs:it.name,quantity:it.quantity});
+ if(ms.length){ms.push({type:"volunteer",module:"Volunteers",title:"Collect and distribute items",needs:"volunteer",quantity:1});
+  if(items.reduce((s,i)=>s+i.quantity,0)>=20)ms.push({type:"paid_task",module:"FestiveHands",title:"Transport items to the community",needs:"transport",quantity:1})}
+ return{summary:items.length?`Request for ${items.map(i=>`${i.quantity} ${i.name}`).join(", ")} in ${place}`:"",urgency:urgOf(low),place,items,missions:ms,location:{name:place,lat:LOC.lat,lng:LOC.lng}}}
+function km(a,b){const r=d=>d*Math.PI/180,dl=r(b.lat-a.lat),dn=r(b.lng-a.lng);
+ const h=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dn/2)**2;return 12742*Math.asin(Math.sqrt(h))}
+function scoreOf(m,p,u){const reasons=[],needs=m.needs.toLowerCase();
+ const off=p.offers.some(o=>o.toLowerCase().includes(needs)||needs.includes(o.toLowerCase()));
+ const ty=(m.type==="volunteer"&&p.kind==="volunteer")||(m.type==="paid_task"&&p.kind==="worker")||(m.type==="food_rescue"&&p.kind==="restaurant")||(m.type==="donation"&&p.kind==="donor");
+ if(!off&&!ty)return{score:0};
+ reasons.push(off?`Offers ${m.needs}`:`Right kind of helper (${p.kind})`);
+ const d=km(LOC,p),ds=1/(1+d/5);reasons.push(`${d.toFixed(1)} km away`);
+ let av=p.availableNow?1:.4;if(u==="high"&&!p.availableNow)av=.1;if(p.availableNow)reasons.push("Available now");
+ const ok=p.capacity==null||p.capacity>=m.quantity,rt=p.rating/5,rl=ok?rt:rt*.5;if(!ok)reasons.push("May only cover part of the quantity");
+ return{score:Math.round(40+ds*30+av*20+rl*10),reasons}}
+const plan=parsed=>parsed.missions.map(m=>({mission:m,matches:PROVIDERS.map(p=>({p,...scoreOf(m,p,parsed.urgency)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,3)}));
+
+/* ---------- demo backend: same routes, rules and response shapes as the Express API ---------- */
+const KEY="kindora-winter-v1";
+const REQ_CATS=["food","clothing","books","toys","essentials","other"],DON_CATS=["food","clothing","shoes","blankets","toys","books","other"];
+const REQ_URG=["low","medium","high","urgent"],REQ_ST=["open","matched","in_progress","fulfilled","cancelled"],DON_ST=["pledged","collected","delivered","cancelled"],MIS_ST=["planning","active","completed","cancelled"];
+const iso=h=>new Date(Date.now()-h*36e5).toISOString();
+function seed(){
+ const r=(id,h,title,description,category,urgency,quantity,status,place)=>({id,title,description,category,urgency,quantity,location:{name:place,lat:LOC.lat,lng:LOC.lng},status,createdAt:iso(h),updatedAt:iso(h)});
+ const d=(id,h,requestId,donorName,item,category,quantity,status)=>({id,requestId,donorName,item,category,quantity,location:{},status,createdAt:iso(h)});
+ return{user:null,
+  requests:[
+   r("q1",3,"50 Blankets","Urgent! Our community centre in Indiranagar needs 50 blankets tonight.","essentials","high",50,"open","Indiranagar"),
+   r("q2",9,"80 Meals","Our community centre in Indiranagar needs 80 meals for the night shelter.","food","high",80,"matched","Indiranagar"),
+   r("q3",30,"30 Sweaters","Winter drive: 30 sweaters in Koramangala this week.","clothing","medium",30,"open","Koramangala"),
+   r("q4",52,"40 Toys","The children's shelter in Jayanagar wants 40 toys for the holiday party.","toys","low",40,"open","Jayanagar")],
+  donations:[d("g1",2,"q1","Asha","Blankets","blankets",20,"pledged"),d("g2",7,"q2","Spice Garden Restaurant","Meals","food",50,"delivered"),d("g3",6,"q2","Annapurna Mess","Meals","food",30,"collected"),d("g4",20,"q3","Sunita","Warm sweaters","clothing",8,"pledged")],
+  missions:[{id:"m1",requestId:"q2",title:"80 Meals",description:"Our community centre in Indiranagar needs 80 meals for the night shelter.",volunteers:[{id:"v1",name:"Meera",assignedAt:iso(5)}],status:"active",createdAt:iso(8),updatedAt:iso(5)}]}}
+let mem=null;
+let db=(()=>{try{const s=localStorage.getItem(KEY);if(s)return JSON.parse(s)}catch(e){}return seed()})();
+const save=()=>{mem=db;try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
+const bad=(m,c=400)=>{throw Object.assign(new Error(m),{status:c})};
+function mock(method,path,b={}){
+ const [p,qs]=path.split("?"),q=Object.fromEntries(new URLSearchParams(qs||"")),s=p.split("/").filter(Boolean),now=new Date().toISOString();
+ const ok=(data,extra={})=>({success:true,data,...extra});
+ if(s[0]==="users"&&s[1]==="register"){
+  if(!b.name?.trim())bad("Please add your name");if(!/^\S+@\S+\.\S+$/.test(b.email||""))bad("Please enter a valid email");
+  if((b.password||"").length<8)bad("Password needs at least 8 characters");
+  db.user={id:uid(),name:b.name.trim(),email:b.email.toLowerCase().trim(),role:b.role,createdAt:now};save();return ok(db.user,{token:"demo"})}
+ const col=db[s[0]];if(!Array.isArray(col))bad("Not found",404);
+ const id=s[1],it=id&&col.find(x=>x.id===id);
+ if(method==="GET"&&!id){const r=col.filter(x=>Object.entries(q).every(([k,v])=>x[k]===v));return ok(r,{count:r.length})}
+ if(method==="GET"){if(!it)bad("Not found",404);
+  if(s[0]==="missions"){const c=db.donations.filter(d=>d.requestId===it.requestId);return ok({...it,contributions:c,contributionCount:c.length})}return ok(it)}
+ if(method==="POST"&&!id){
+  if(s[0]==="requests"){
+   if(!b.title?.trim())bad("Title is required");if(!b.description?.trim())bad("Description is required");
+   if(!REQ_CATS.includes(b.category))bad("Invalid category");if(!REQ_URG.includes(b.urgency))bad("Invalid urgency");
+   if(b.quantity!=null&&!(b.quantity>=1))bad("Quantity must be a positive integer");
+   const o={id:uid(),title:b.title.trim(),description:b.description.trim(),category:b.category,urgency:b.urgency,quantity:b.quantity||1,location:b.location||{},status:"open",createdAt:now,updatedAt:now};col.push(o);save();return ok(o)}
+  if(s[0]==="donations"){
+   if(!db.requests.find(r=>r.id===b.requestId))bad("Linked request not found",404);
+   if(!b.donorName?.trim())bad("Please add your name");if(!b.item?.trim())bad("Please say what you are giving");
+   if(!DON_CATS.includes(b.category))bad("Invalid category");if(!(b.quantity>=1))bad("Quantity must be at least 1");
+   const o={id:uid(),requestId:b.requestId,donorName:b.donorName.trim(),item:b.item.trim(),category:b.category,quantity:b.quantity,location:b.location||{},status:"pledged",createdAt:now};col.push(o);save();return ok(o)}
+  if(s[0]==="missions"){
+   const r=db.requests.find(x=>x.id===b.requestId);if(!r)bad("Linked request not found",404);
+   if(col.find(m=>m.requestId===b.requestId))bad("A mission already exists for this request",409);
+   const o={id:uid(),requestId:b.requestId,title:b.title||r.title,description:b.description||r.description,volunteers:[],status:"planning",createdAt:now,updatedAt:now};col.push(o);save();return ok(o)}}
+ if(!it)bad("Not found",404);
+ if(method==="POST"&&s[2]==="volunteers"){
+  if(!b.volunteerName?.trim())bad("Please add your name");if(["completed","cancelled"].includes(it.status))bad("This mission is closed");
+  it.volunteers.push({id:uid(),name:b.volunteerName.trim(),assignedAt:now});it.updatedAt=now;save();return ok(it)}
+ if(method==="PATCH"&&s[2]==="status"){
+  const allowed={requests:REQ_ST,donations:DON_ST,missions:MIS_ST}[s[0]];if(!allowed.includes(b.status))bad("Invalid status");
+  it.status=b.status;it.updatedAt=now;save();return ok(it)}
+ bad("Not found",404)}
+async function api(method,path,body){
+ if(!API_BASE){await new Promise(r=>setTimeout(r,60));return mock(method,path,body)}
+ const t=(()=>{try{return localStorage.getItem("kindora-token")}catch(e){return null}})();
+ const r=await fetch(API_BASE+path,{method,headers:{"Content-Type":"application/json",...(t?{Authorization:"Bearer "+t}:{})},body:body?JSON.stringify(body):undefined});
+ const j=await r.json().catch(()=>({}));if(!r.ok||j.success===false)throw new Error(j.message||j.errors?.[0]?.msg||"Something went wrong");
+ if(j.token){try{localStorage.setItem("kindora-token",j.token)}catch(e){}}return j}
+
+/* ---------- state ---------- */
+const C={requests:[],donations:[],missions:[]};
+const ui={view:"home",text:"Urgent! Our community centre in Indiranagar needs 50 blankets and 80 meals tonight.",parsed:null,err:"",busy:false,cat:"all",urg:"all",st:"all"};
+const CAT_LABEL={food:"Food",clothing:"Clothing",blankets:"Blankets",shoes:"Shoes",toys:"Toys",books:"Books",essentials:"Essentials",other:"Other"};
+const ITEM_CAT={"Blankets":["essentials","blankets"],"Warm clothes":["clothing","clothing"],"Clothes":["clothing","clothing"],"Shoes":["clothing","shoes"],"Food":["food","food"],"Meals":["food","food"],"Rice":["food","food"],"Toys":["toys","toys"],"Books":["books","books"]};
+const URG_C={urgent:"red",high:"red",medium:"gold",low:"green"};
+const ST_C={open:"blue",matched:"gold",in_progress:"gold",fulfilled:"green",cancelled:"grey",pledged:"blue",collected:"gold",delivered:"green",planning:"blue",active:"gold",completed:"green"};
+const stLabel=s=>s.replace("_"," ").replace(/^./,c=>c.toUpperCase());
+const SAMPLES=["Winter drive: 30 sweaters and 20 shoes in Koramangala this week","Need 200 meals at Jayanagar tomorrow for a school event","We have toys and books to give away"];
+async function refresh(){const [a,b,c]=await Promise.all([api("GET","/requests"),api("GET","/donations"),api("GET","/missions")]);
+ const nw=(x,y)=>new Date(y.createdAt)-new Date(x.createdAt);C.requests=a.data.slice().sort(nw);C.donations=b.data.slice().sort(nw);C.missions=c.data.slice().sort(nw)}
+const given=id=>C.donations.filter(d=>d.requestId===id&&d.status!=="cancelled").reduce((s,d)=>s+d.quantity,0);
+const reqOf=id=>C.requests.find(r=>r.id===id);
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2600)}
+const userName=()=>db.user?.name||"";
+
+/* ---------- views ---------- */
+function matchHtml(m){return `<div class="match"><b>${esc(m.p.name)}</b><span class="score">${m.score}%</span><div class="meter"><i style="width:${m.score}%"></i></div><small>${esc(m.reasons.join(", "))}</small></div>`}
+function planHtml(parsed,open){
+ return plan(parsed).map(({mission:m,matches})=>`<li class="mission"><span class="mod">${esc(m.module)}</span><h3>${esc(m.title)}</h3>${matches.length?matches.map(matchHtml).join(""):'<p class="none">No match yet. Nearby helpers would be notified.</p>'}</li>`).join("")}
+function vHome(){
+ const p=ui.parsed;let out;
+ if(ui.err)out=`<div class="err" role="alert">${esc(ui.err)}</div>`;
+ else if(!p)out=`<div class="empty">${ic("gift")}<p>Your missions and the best helpers for each will appear here.</p></div>`;
+ else out=`<div class="row">${pill("Urgency: "+p.urgency,URG_C[p.urgency])}${pill(p.place,"blue")}</div><p class="sum">${esc(p.summary)}</p><ol class="chain">${planHtml(p)}</ol>
+   <div class="row"><button class="btn" type="button" data-act="post">${ic("star")}Pin to the wish board</button></div>`;
+ return `<div class="wrap hero">
+  <div><p class="eyebrow">Neighbourhood kindness, organised by AI</p>
+   <h1>Make a wish. Your street will <em>grant it.</em></h1>
+   <p class="lede">Say what your street needs the way you would text a friend. Kindora turns it into missions for blankets, meals, volunteers and rides, then finds the closest helpers who are free right now.</p>
+   <div class="cta"><a class="btn" href="#maker" data-act="jump">${ic("gift")}Make a wish</a><a class="btn alt" href="#wishes">See the wish board</a></div></div>
+  <svg class="scene" viewBox="0 0 360 320" role="img" aria-label="A snowman in a red scarf and top hat between two pine trees"><defs>
+   <g id="pine"><polygon style="fill:var(--tree)" points="0,0 30,60 -30,60"/><polygon style="fill:var(--tree)" points="0,28 38,98 -38,98"/><polygon style="fill:var(--tree)" points="0,64 46,140 -46,140"/><rect x="-7" y="140" width="14" height="20" fill="#7A4B2A"/>
+    <circle cx="-9" cy="50" r="4.500" fill="#E5484D"/><circle cx="14" cy="88" r="4.500" fill="#F0B33C"/><circle cx="-22" cy="118" r="4.500" fill="#F0B33C"/><circle cx="20" cy="124" r="4.500" fill="#E5484D"/><circle cx="-4" cy="100" r="4.500" fill="#5AA9E6"/></g></defs>
+   <ellipse class="hill" cx="180" cy="290" rx="195" ry="29"/>
+   <use href="#pine" transform="translate(52 122)"/><use href="#pine" transform="translate(312 176) scale(.7)"/>
+   <circle class="snow" cx="180" cy="236" r="58"/><circle class="snow" cx="180" cy="168" r="42"/><circle class="snow" cx="180" cy="110" r="30"/>
+   <path d="M140 164L96 138M112 146l-4-18M220 164l46-30M246 144l8-16" stroke="#6B4423" stroke-width="5" stroke-linecap="round" fill="none"/>
+   <rect x="150" y="84" width="60" height="8" rx="4" fill="#2B2F3A"/><rect x="160" y="56" width="40" height="32" rx="4" fill="#2B2F3A"/><rect x="160" y="76" width="40" height="7" fill="#C42B3A"/>
+   <circle cx="170" cy="106" r="3.200" fill="#222"/><circle cx="190" cy="106" r="3.200" fill="#222"/><polygon points="180,112 207,118 180,123" fill="#F08A2E"/>
+   <g fill="#222"><circle cx="167" cy="121" r="1.800"/><circle cx="172" cy="126" r="1.800"/><circle cx="180" cy="128" r="1.800"/><circle cx="188" cy="126" r="1.800"/><circle cx="193" cy="121" r="1.800"/></g>
+   <path d="M150 136Q180 154 210 136L212 152Q180 170 148 152Z" fill="#C42B3A"/><path d="M196 152l18 44-15 5-14-40z" fill="#C42B3A"/><path d="M200 168l14-5M203 180l13-5" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+   <g fill="#222"><circle cx="180" cy="182" r="4"/><circle cx="180" cy="204" r="4"/><circle cx="180" cy="226" r="4"/></g>
+  </svg></div>
+ <div class="wrap" id="maker"><div class="panel stitch"><div class="ribbon"></div><div class="maker">
+  <div><h2>What does your street need?</h2>
+   <label class="lab" for="need">Describe the need</label>
+   <textarea id="need" placeholder="e.g. Urgent! Our community centre in Indiranagar needs 50 blankets and 80 meals tonight.">${esc(ui.text)}</textarea>
+   <div class="chips" aria-label="Try an example">${SAMPLES.map((s,i)=>`<button class="chip" type="button" data-act="chip" data-i="${i}">${esc(s)}</button>`).join("")}</div>
+   <button class="btn" type="button" data-act="make" id="go"${ui.busy?" disabled":""}>${ic("gift")}${ui.busy?"Wrapping it up...":"Turn into missions"}</button>
+   <p class="fine" style="margin-top:12px">Mention things like blankets, meals, shoes or toys, and how many.</p></div>
+  <div class="out" aria-live="polite">${out}</div></div></div></div>
+ <section class="blk"><div class="wrap"><p class="eyebrow">Four ways to help</p><h2 style="margin-top:8px">One wish becomes the right mix of missions</h2>
+  <p class="intro">Kindora reads the items, the quantity and the urgency, then sends each part to the module built for it.</p>
+  <div class="mods">
+   <article class="mod-c"><div class="ic">${ic("mitten")}</div><h3>Warmth Exchange</h3><p>Blankets, sweaters, jackets and shoes move from people with spare to people who are cold.</p></article>
+   <article class="mod-c"><div class="ic">${ic("bowl")}</div><h3>Leftover Legends</h3><p>Restaurants and kitchens with surplus meals get matched before the food goes to waste.</p></article>
+   <article class="mod-c"><div class="ic">${ic("heart")}</div><h3>Volunteers</h3><p>Someone to collect, sort and hand out. Added to every wish that has items.</p></article>
+   <article class="mod-c paid"><div class="ic">${ic("truck")}</div><h3>FestiveHands</h3><p>Loads of 20 items or more also get a paid transport task, so local drivers earn while neighbours get help.</p></article></div>
+  <div class="weights" aria-label="How a match is scored out of 100"><div><b>40</b>Category fit</div><div><b>30</b>Distance</div><div><b>20</b>Available now</div><div><b>10</b>Reliability</div></div>
+  <p class="fine" style="margin-top:10px">Every match scores out of 100. A helper who does not offer what is needed scores zero. At 5 km a helper keeps half their distance points.</p></div></section>
+ <section class="blk"><div class="wrap"><p class="eyebrow">Sample roster</p><h2 style="margin-top:8px">Helpers near ${esc(LOC.name)}</h2>
+  <div class="grid" style="margin-top:20px">${PROVIDERS.map(h=>`<div class="helper"><div class="row" style="justify-content:space-between"><h3>${esc(h.name)}</h3>${pill(h.availableNow?"Available":"Busy",h.availableNow?"green":"gold")}</div>
+   <span class="meta">${({donor:"Donor",restaurant:"Restaurant",volunteer:"Volunteer",worker:"Driver"})[h.kind]} · rated ${h.rating.toFixed(1)} · up to ${h.capacity}</span><span class="meta">Offers ${esc(h.offers.join(", "))}</span></div>`).join("")}</div></div></section>`}
+
+function wishCard(r){
+ const g=given(r.id),pct=Math.min(100,Math.round(g/r.quantity*100)),m=C.missions.find(x=>x.requestId===r.id),closed=["fulfilled","cancelled"].includes(r.status);
+ return `<article class="card tag"><div class="row">${pill(r.urgency,URG_C[r.urgency])}${pill(stLabel(r.status),ST_C[r.status])}</div>
+  <h3>${esc(r.title)}</h3><p class="desc">${esc(r.description)}</p>
+  <p class="meta">${esc(CAT_LABEL[r.category])} · ${esc(r.location?.name||"Nearby")} · ${ago(r.createdAt)}</p>
+  <div class="cane" role="img" aria-label="${g} of ${r.quantity} given"><div class="track"><i style="width:${pct}%"></i></div><span>${g} / ${r.quantity}</span></div>
+  <div class="row end">${closed?"":`<button class="btn sm" type="button" data-act="give" data-id="${r.id}">${ic("gift")}I can give</button>`}
+   ${m?`<a class="btn sm alt" href="#missions">View mission</a>`:(r.status==="cancelled"?"":`<button class="btn sm alt" type="button" data-act="mkmission" data-id="${r.id}">Start a mission</button>`)}
+   <select class="sm" data-act="reqst" data-id="${r.id}" aria-label="Status of ${esc(r.title)}">${REQ_ST.map(s=>`<option value="${s}"${s===r.status?" selected":""}>${stLabel(s)}</option>`).join("")}</select></div></article>`}
+function vWishes(){
+ const f=C.requests.filter(r=>(ui.cat==="all"||r.category===ui.cat)&&(ui.urg==="all"||r.urgency===ui.urg)&&(ui.st==="all"||r.status===ui.st));
+ const chips=(k,vals,lab)=>`<div class="row"><b>${lab}</b>${["all",...vals].map(v=>`<button class="chip" type="button" data-act="filter" data-k="${k}" data-v="${v}" aria-pressed="${ui[k]===v}">${v==="all"?"All":esc(k==="cat"?CAT_LABEL[v]:stLabel(v))}</button>`).join("")}</div>`;
+ return `<div class="wrap" style="padding-block:36px 0"><div class="head"><div><p class="eyebrow">Wish board</p><h2 style="margin-top:8px">Wishes waiting to be granted</h2><p class="intro">Pick one and pledge what you can. The candy cane fills as gifts come in.</p></div><a class="btn" href="#home">${ic("plus")}Make a wish</a></div>
+  <div class="filters">${chips("cat",REQ_CATS,"Kind")}${chips("urg",REQ_URG,"Urgency")}${chips("st",REQ_ST,"Status")}</div>
+  ${f.length?`<div class="grid">${f.map(wishCard).join("")}</div>`:`<div class="panel empty">${ic("flake")}<p>No wishes match those filters. Try clearing one.</p></div>`}</div>`}
+function vGifts(){
+ const stepBtns=d=>d.status==="cancelled"?"":DON_ST.filter(s=>s!=="cancelled"&&s!==d.status).map(s=>`<button class="btn sm alt" type="button" data-act="donst" data-id="${d.id}" data-s="${s}">Mark ${s}</button>`).join("")+`<button class="ghost" type="button" data-act="donst" data-id="${d.id}" data-s="cancelled">Cancel</button>`;
+ return `<div class="wrap" style="padding-block:36px 0"><div class="head"><div><p class="eyebrow">Gifts</p><h2 style="margin-top:8px">Everything pledged so far</h2><p class="intro">${C.donations.filter(d=>d.status==="delivered").length} delivered, ${C.donations.filter(d=>d.status==="pledged"||d.status==="collected").length} on the way.</p></div><a class="btn" href="#wishes">${ic("gift")}Give to a wish</a></div>
+  <div class="list">${C.donations.length?C.donations.map(d=>{const r=reqOf(d.requestId);return `<div class="item"><div class="ic">${ic("gift")}</div><div style="min-width:0"><h3>${d.quantity} × ${esc(d.item)} from ${esc(d.donorName)}</h3>
+   <p class="meta">For ${esc(r?r.title:"a wish")} · ${esc(CAT_LABEL[d.category])} · ${ago(d.createdAt)}</p></div>
+   <div class="stepper">${pill(stLabel(d.status),ST_C[d.status])}${stepBtns(d)}</div></div>`}).join(""):`<div class="panel empty">${ic("gift")}<p>No gifts yet. Pick a wish and be the first.</p></div>`}</div></div>`}
+function vMissions(){
+ return `<div class="wrap" style="padding-block:36px 0"><div class="head"><div><p class="eyebrow">Missions</p><h2 style="margin-top:8px">Neighbours getting it done</h2><p class="intro">Join a mission as a volunteer and move it along as work happens.</p></div></div>
+  ${C.missions.length?`<div class="grid">${C.missions.map(m=>{const r=reqOf(m.requestId),cons=C.donations.filter(d=>d.requestId===m.requestId),closed=["completed","cancelled"].includes(m.status),pr=parseRequest(m.description);
+   return `<article class="card"><div class="row">${pill(stLabel(m.status),ST_C[m.status])}${r?pill(r.urgency,URG_C[r.urgency]):""}</div><h3>${esc(m.title)}</h3>
+   <p class="desc">${esc(m.description)}</p><p class="meta">${cons.length} gift${cons.length===1?"":"s"} pledged · started ${ago(m.createdAt)}</p>
+   <div><p class="eyebrow" style="margin-bottom:6px">Volunteers</p>${m.volunteers.length?`<div class="vols">${m.volunteers.map(v=>`<span>${esc(v.name)}</span>`).join("")}</div>`:'<p class="none">No volunteers yet.</p>'}</div>
+   ${closed?"":`<form class="inline" data-form="vol" data-id="${m.id}"><input type="text" name="n" aria-label="Your name" placeholder="Your name" value="${esc(userName())}" required><button class="btn sm" type="submit">Join</button></form>`}
+   <div class="stepper">${MIS_ST.filter(s=>s!==m.status).map(s=>`<button class="${s==="cancelled"?"ghost":"btn sm alt"}" type="button" data-act="misst" data-id="${m.id}" data-s="${s}">${s==="cancelled"?"Cancel":s==="active"?"Start":s==="completed"?"Complete":"Back to planning"}</button>`).join("")}</div>
+   ${pr.missions.length?`<details><summary>Kindness chain: suggested helpers</summary><ol class="chain">${planHtml(pr)}</ol></details>`:""}</article>`}).join("")}</div>`
+  :`<div class="panel empty">${ic("heart")}<p>No missions yet. Start one from a wish on the board.</p></div>`}</div>`}
+const VIEWS={home:vHome,wishes:vWishes,gifts:vGifts,missions:vMissions};
+function render(){$("#view").innerHTML=VIEWS[ui.view]();
+ document.querySelectorAll("#tabs a").forEach(a=>{a.dataset.v===ui.view?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current")});
+ $("#whoTxt").textContent=db.user?db.user.name.split(" ")[0]:"Join in";
+ $("#stats").innerHTML=[[C.requests.length,"wishes"],[C.donations.reduce((s,d)=>d.status==="cancelled"?s:s+d.quantity,0),"items pledged"],[C.missions.length,"missions"]].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join("")}
+async function route(scroll=true){const k=location.hash.slice(1);ui.view=VIEWS[k]?k:"home";try{await refresh()}catch(e){toast(e.message)}render();if(scroll)scrollTo(0,0)}
+
+/* ---------- dialogs ---------- */
+const dlg=$("#dlg");
+function openDlg(h){dlg.innerHTML=h;dlg.showModal();dlg.querySelector("input,select,textarea")?.focus()}
+const err=m=>`<p class="err" role="alert" id="derr" ${m?"":"hidden"}>${esc(m||"")}</p>`;
+function giveDlg(r){const rem=Math.max(1,r.quantity-given(r.id)),dc=r.category==="essentials"?"blankets":(DON_CATS.includes(r.category)?r.category:"other");
+ openDlg(`<form data-form="give" data-id="${r.id}"><h2>Grant this wish</h2><p class="meta">${esc(r.title)}: ${given(r.id)} of ${r.quantity} given so far.</p>
+  <div><label class="lab" for="gn">Your name</label><input type="text" id="gn" name="donorName" value="${esc(userName())}" required></div>
+  <div><label class="lab" for="gi">What are you giving?</label><input type="text" id="gi" name="item" value="${esc(r.title.replace(/^\d+\s*/,""))}" required></div>
+  <div class="two"><div><label class="lab" for="gc">Kind</label><select id="gc" name="category">${DON_CATS.map(c=>`<option value="${c}"${c===dc?" selected":""}>${CAT_LABEL[c]}</option>`).join("")}</select></div>
+  <div><label class="lab" for="gq">How many</label><input type="number" id="gq" name="quantity" min="1" value="${Math.min(rem,10)}" required></div></div>${err()}
+  <div class="row"><button class="btn" type="submit">${ic("gift")}Pledge it</button><button class="btn alt" type="button" data-act="close">Not now</button></div></form>`)}
+function joinDlg(){
+ if(db.user)return openDlg(`<form data-form="out"><h2>Hello, ${esc(db.user.name.split(" ")[0])}</h2><p class="meta">Signed in as ${esc(db.user.email)} (${esc(db.user.role)}).</p>
+  <div class="row"><button class="btn" type="submit">Sign out</button><button class="btn alt" type="button" data-act="close">Close</button></div></form>`);
+ openDlg(`<form data-form="join"><h2>Join the village</h2><p class="meta">Your name fills in automatically when you give or volunteer.</p>
+  <div><label class="lab" for="jn">Name</label><input type="text" id="jn" name="name" required></div>
+  <div><label class="lab" for="je">Email</label><input type="email" id="je" name="email" required></div>
+  <div class="two"><div><label class="lab" for="jp">Password</label><input type="password" id="jp" name="password" minlength="8" required></div>
+  <div><label class="lab" for="jr">I am a</label><select id="jr" name="role"><option value="donor">Donor</option><option value="volunteer">Volunteer</option><option value="requester">Requester</option><option value="business">Business</option></select></div></div>${err()}
+  <p class="fine">Demo mode: this stays in your browser.</p>
+  <div class="row"><button class="btn" type="submit">Join in</button><button class="btn alt" type="button" data-act="close">Not now</button></div></form>`)}
+dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
+
+/* ---------- actions ---------- */
+async function guard(fn,showIn){try{await fn()}catch(e){if(showIn){const b=$("#derr");if(b){b.textContent=e.message;b.hidden=false;return}}toast(e.message)}}
+async function make(){const t=ui.text.trim();ui.err="";ui.parsed=null;
+ if(!t)ui.err="Write what you need first.";
+ else{ui.busy=true;render();await new Promise(r=>setTimeout(r,350));ui.busy=false;const p=parseRequest(t);
+  if(!p.missions.length)ui.err="Kindora could not find items in that wish. Mention things like blankets, meals, shoes or toys, and how many.";else ui.parsed=p}
+ render()}
+async function post(){const p=ui.parsed;if(!p)return;
+ for(const it of p.items){const rc=(ITEM_CAT[it.name]||["other"])[0];
+  await api("POST","/requests",{title:`${it.quantity} ${it.name}`,description:ui.text.trim(),category:rc,urgency:p.urgency,quantity:it.quantity,location:p.location})}
+ toast(`Pinned ${p.items.length} wish${p.items.length>1?"es":""} to the board`);ui.parsed=null;location.hash="wishes"}
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-act]");if(!b||b.tagName==="SELECT")return;const a=b.dataset.act,id=b.dataset.id;
+ if(a==="jump"){e.preventDefault();$("#maker").scrollIntoView({behavior:"smooth"});$("#need").focus({preventScroll:true})}
+ else if(a==="chip"){ui.text=SAMPLES[+b.dataset.i];make()}
+ else if(a==="make")make();
+ else if(a==="post")guard(post);
+ else if(a==="give")giveDlg(reqOf(id));
+ else if(a==="mkmission")guard(async()=>{await api("POST","/missions",{requestId:id});toast("Mission started");location.hash="missions"});
+ else if(a==="filter"){ui[b.dataset.k]=b.dataset.v;render()}
+ else if(a==="donst")guard(async()=>{await api("PATCH",`/donations/${id}/status`,{status:b.dataset.s});await refresh();render();toast("Gift marked "+b.dataset.s)});
+ else if(a==="misst")guard(async()=>{await api("PATCH",`/missions/${id}/status`,{status:b.dataset.s});await refresh();render();toast("Mission "+b.dataset.s)});
+ else if(a==="join")joinDlg();
+ else if(a==="close")dlg.close();
+ else if(a==="theme")toggleTheme();
+ else if(a==="reset"){try{localStorage.removeItem(KEY)}catch(x){}db=seed();save();ui.parsed=null;route(false);toast("The village is back to its starting snow")}});
+document.addEventListener("change",e=>{const s=e.target.closest("select[data-act=reqst]");if(s)guard(async()=>{await api("PATCH",`/requests/${s.dataset.id}/status`,{status:s.value});await refresh();render();toast("Wish marked "+stLabel(s.value).toLowerCase())})});
+document.addEventListener("input",e=>{if(e.target.id==="need")ui.text=e.target.value});
+document.addEventListener("submit",e=>{const f=e.target.closest("form[data-form]");if(!f)return;e.preventDefault();const d=Object.fromEntries(new FormData(f)),k=f.dataset.form;
+ if(k==="give")guard(async()=>{const r=reqOf(f.dataset.id);await api("POST","/donations",{requestId:r.id,donorName:d.donorName,item:d.item,category:d.category,quantity:parseInt(d.quantity,10),location:r.location});
+   await refresh();if(r.status==="open"&&given(r.id)>=r.quantity){await api("PATCH",`/requests/${r.id}/status`,{status:"matched"});await refresh()}
+   dlg.close();render();toast("Thank you! Your gift is pledged")},true);
+ else if(k==="vol")guard(async()=>{await api("POST",`/missions/${f.dataset.id}/volunteers`,{volunteerName:d.n});await refresh();render();toast("You are on the team")});
+ else if(k==="join")guard(async()=>{await api("POST","/users/register",d);dlg.close();render();toast("Welcome to the village")},true);
+ else if(k==="out"){db.user=null;save();try{localStorage.removeItem("kindora-token")}catch(x){}dlg.close();render();toast("Signed out")}});
+
+/* ---------- theme, lights, snow ---------- */
+function isDark(){const t=document.documentElement.dataset.theme;return t?t==="dark":matchMedia("(prefers-color-scheme:dark)").matches}
+function toggleTheme(){document.documentElement.dataset.theme=isDark()?"light":"dark";try{localStorage.setItem("kindora-theme",document.documentElement.dataset.theme)}catch(e){}paintTheme()}
+function paintTheme(){$("#theme use").setAttribute("href",isDark()?"#i-sun":"#i-moon");readFlake()}
+try{const t=localStorage.getItem("kindora-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}
+matchMedia("(prefers-color-scheme:dark)").addEventListener("change",paintTheme);
+(function(){const cols=["#E5484D","#F0B33C","#3FB68B","#5AA9E6"];let b="";
+ cols.forEach((c,i)=>{const x=30+i*60;b+=`<rect x="${x-2.5}" y="9" width="5" height="4" rx="1" fill="#6b7a86"/><ellipse cx="${x}" cy="18" rx="4.5" ry="6" fill="${c}"/><ellipse cx="${x-1.5}" cy="16" rx="1.2" ry="2" fill="#fff" opacity=".6"/>`});
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="240" height="28" viewBox="0 0 240 28"><path d="M0 3Q30 14 60 3T120 3T180 3T240 3" fill="none" stroke="#4a6a5c" stroke-width="2"/>${b}</svg>`;
+ $("#lights").style.backgroundImage=`url("data:image/svg+xml,${encodeURIComponent(svg)}")`})();
+const cv=$("#snow"),cx=cv.getContext("2d");let W,H,flakes=[],fc="#fff",fe="rgba(0,0,0,0)";
+function readFlake(){const s=getComputedStyle(document.documentElement);fc=s.getPropertyValue("--flake").trim()||"#fff";fe=s.getPropertyValue("--flake-edge").trim()||"rgba(0,0,0,0)";if(still)draw()}
+function size(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);
+ flakes=Array.from({length:Math.min(80,Math.round(W/15))},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.6+1,s:Math.random()*.55+.25,p:Math.random()*6.28}));if(still)draw()}
+function draw(){cx.clearRect(0,0,W,H);cx.fillStyle=fc;cx.strokeStyle=fe;cx.lineWidth=1;for(const f of flakes){cx.beginPath();cx.arc(f.x,f.y,f.r,0,6.283);cx.fill();cx.stroke()}}
+const still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+function tick(t){for(const f of flakes){f.y+=f.s*1.1;f.x+=Math.sin(t/1600+f.p)*.35;if(f.y>H+6){f.y=-6;f.x=Math.random()*W}if(f.x>W+6)f.x=-6;if(f.x<-6)f.x=W+6}draw();requestAnimationFrame(tick)}
+addEventListener("resize",size);size();paintTheme();if(!still)requestAnimationFrame(tick);
+
+addEventListener("hashchange",()=>route());
+route(false);
+</script>
+
+</body></html>
