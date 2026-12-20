@@ -11,53 +11,63 @@ AI-Powered Community Assistance & Winter Support Platform
   <img src="https://img.shields.io/badge/Domain-Community%20Impact-green" alt="Community Impact" />
   <img src="https://img.shields.io/badge/AI-Amazon%20Bedrock-orange" alt="Amazon Bedrock" />
   <img src="https://img.shields.io/badge/Status-Hackathon%20Project-purple" alt="Hackathon Project" />
-</p>---
+</p>
 
-1. Project Overview
+# ❄️ KINDORA
 
-Winter brings increased demand for essential supplies, particularly blankets, warm clothing, food and community assistance. At the same time, individuals, restaurants, local organisations and volunteers often have resources they are willing to contribute but lack a coordinated way to identify needs and deliver support.
+### AI-Powered Community Assistance & Winter Support Platform
 
-KINDORA is an AI-powered community assistance platform that connects people who need help with people who can provide it.
+**Turning Community Needs into Coordinated Acts of Kindness.**
 
-The platform transforms natural-language community requests into smaller, actionable missions, identifies suitable contributors and coordinates multiple forms of assistance through a unified workflow.
+Built for **Winter Hacks 2026** · WeMakeDevs × AWS Builder Center
 
-Rather than depending on a single donor or volunteer to fulfil an entire request, KINDORA enables several contributors to work together.
+---
 
-Its central concept is the Kindness Chain: one community need, multiple coordinated contributions, one collective outcome.
+## 1. Project Overview
 
-2. Problem Statement
+Winter brings increased demand for essential supplies, particularly blankets, warm clothing, food and community assistance. At the same time, individuals, restaurants, local organisations and volunteers may have resources they are willing to contribute but lack a coordinated way to identify needs and organise support.
+
+**KINDORA** is a community assistance platform designed to connect people who need help with people who can provide it.
+
+The platform explores how natural-language request processing, mission generation and contributor matching can help organise community assistance through a unified workflow.
+
+Rather than depending on a single donor or volunteer to fulfil an entire request, KINDORA enables multiple contributors to participate in smaller activities.
+
+Its central concept is the **Kindness Chain: One community need, multiple coordinated contributions, one collective outcome.**
+
+## 2. Problem Statement
 
 Community assistance is often fragmented across informal groups, individual donations and disconnected volunteer networks.
 
 This creates several challenges:
 
-- People in need may not know where to find nearby assistance.
-- Donors struggle to discover relevant and actionable requests.
+- People in need may not know where to find assistance.
+- Donors may struggle to discover relevant community requests.
 - Large community requirements can be difficult for one contributor to fulfil.
-- Surplus food and unused winter essentials may go to waste.
-- Volunteers and local service providers lack a coordinated way to participate.
-- Contributors may have limited visibility into the progress of a request.
+- Surplus food and unused winter essentials may go unshared.
+- Volunteers and local service providers may lack a coordinated way to participate.
+- Coordinating collection, distribution and transportation can require additional effort.
 
-KINDORA addresses these challenges by bringing request creation, intelligent mission generation, contributor matching and progress tracking into one platform.
+KINDORA explores a unified approach to request creation, contribution matching and community mission coordination.
 
-3. Our Solution
+## 3. Our Solution
 
-KINDORA introduces an AI-assisted workflow for community support.
+KINDORA introduces a community-support workflow in which a user can describe a requirement and organise it into smaller helping activities.
 
-A user describes a requirement in natural language. The system processes the request, identifies the essential requirements and divides the larger need into smaller missions.
+The current frontend prototype uses a rule-based request parser to identify supported items, quantities, urgency and location information.
 
-These missions can involve:
+The identified requirements can be organised into different community-support categories:
 
-- Donations: Blankets, jackets, food and other essentials.
-- Food rescue: Connecting surplus food providers with community requirements.
-- Volunteering: Collection, sorting and distribution assistance.
-- Paid tasks: Local transport and delivery opportunities.
+- **Donations:** Blankets, jackets, food and other essentials.
+- **Food sharing:** Connecting surplus food providers with community meal requirements.
+- **Volunteering:** Collection, sorting and distribution assistance.
+- **Paid tasks:** Local transportation and delivery opportunities.
 
-Suitable contributors can then be identified for each mission, allowing multiple people to participate in fulfilling one larger request.
+The platform also includes a contributor-matching mechanism that ranks suitable sample providers based on predefined matching factors.
 
-4. Core Innovation — The Kindness Chain
+## 4. Core Innovation – The Kindness Chain
 
-The Kindness Chain is the central workflow that differentiates KINDORA from a conventional donation listing platform.
+The Kindness Chain is the central concept behind KINDORA.
 
 Consider a community centre requesting:
 
@@ -66,182 +76,235 @@ Consider a community centre requesting:
 - Volunteers for distribution
 - Transportation assistance
 
-Instead of treating this as one large request, KINDORA breaks it into individual missions.
+Instead of treating this as one large requirement, the platform demonstrates how it can be divided into smaller activities.
 
-Mission| Potential contributor
-Blanket collection| Individual donors
-Meal contribution| Restaurants and food providers
-Collection and sorting| Volunteers
-Transportation| Local paid-task providers
+| Community requirement | Potential contributor |
+|---|---|
+| Blanket collection | Individual donors |
+| Meal contribution | Restaurants and food providers |
+| Collection and sorting | Volunteers |
+| Transportation | Local paid-task providers |
 
-Each mission can be matched and tracked independently while contributing towards the original community request.
+Each activity represents a different opportunity to contribute towards the original community requirement.
 
-This creates a coordinated assistance workflow in which multiple contributors can collectively fulfil a larger need.
+This approach encourages collective participation instead of depending on one individual to fulfil an entire request.
 
-5. Key Features
+## 5. Key Features
 
-5.1 Need-to-Mission AI
+### 5.1 Make a Wish – Need-to-Mission Processing
 
-Converts natural-language requests into structured community requirements.
+Provides an interface for describing community requirements in natural language.
 
-The processing workflow identifies:
+The current frontend implementation uses predefined keyword-based rules to identify supported information, including:
 
 - Request summary
 - Urgency level
-- Location
+- Location information
 - Required items and quantities
 - Mission categories
 - Individual actionable missions
 
-The AI processing layer supports a rule-based implementation for local development and an Amazon Bedrock integration for AI-powered parsing.
+The repository also contains a separate AI service layer with mock and Amazon Bedrock processing implementations.
 
-5.2 Smart Kindness Matching
+### 5.2 Smart Kindness Matching
 
-A weighted matching algorithm ranks suitable contributors for each generated mission.
+A weighted matching algorithm ranks potential contributors for community missions.
 
 The matching model considers four factors:
 
-Factor| Weight
-Category compatibility| 40%
-Geographic proximity| 30%
-Availability| 20%
-Reliability and capacity| 10%
+| Factor | Weight |
+|---|---:|
+| Category compatibility | 40% |
+| Geographic proximity | 30% |
+| Availability | 20% |
+| Reliability and capacity | 10% |
 
-Distance is calculated using the Haversine formula when location coordinates are available.
+The matching score is calculated using:
 
-The system returns ranked contributors along with matching reasons, helping users understand why a particular contributor is recommended.
+\[
+\begin{aligned}
+S={}&(C\times0.40)+(D\times0.30)\\
+&+(A\times0.20)+(R\times0.10)
+\end{aligned}
+\]
 
-5.3 Community Wish Board
+Where:
 
-A shared space where users can discover community requirements, view available requests and contribute towards fulfilling them.
+- C = Category compatibility
+- D = Distance score
+- A = Availability score
+- R = Reliability and capacity score
 
-5.4 Warmth Exchange
+The distance calculation uses the Haversine formula when location coordinates are available.
 
-Connects people who have additional winter essentials with individuals or communities requiring them.
+The current demonstration uses predefined sample contributor information rather than live contributor discovery.
 
-Examples include blankets, jackets, sweaters and other cold-weather necessities.
+### 5.3 Community Wish Board
 
-5.5 Leftover Legends
+A shared interface where users can explore community requirements and view available requests.
 
-Provides a community-focused approach to surplus food redistribution by connecting food providers with nearby meal requirements.
+### 5.4 Warmth Exchange
 
-5.6 FestiveHands
+A winter-essential sharing concept connecting people with additional winter supplies to individuals or communities requiring them.
 
-Creates opportunities for local paid tasks such as transportation, collection and delivery.
+Examples include:
+
+- Blankets
+- Jackets
+- Sweaters
+- Warm clothing
+- Shoes
+
+### 5.5 Leftover Legends
+
+A community food-sharing concept focused on connecting surplus food providers with people requiring meals.
+
+### 5.6 FestiveHands
+
+Introduces the concept of local paid assistance tasks, including transportation, collection and delivery.
 
 It distinguishes paid assistance from voluntary contributions.
 
-5.7 Volunteer Connect
+### 5.7 Volunteer Connect
 
-Enables individuals to participate in community missions involving collection, sorting and distribution.
+Provides opportunities for individuals to participate in community activities involving collection, sorting and distribution.
 
-5.8 Donation and Mission Tracking
+### 5.8 Donation and Mission Tracking
 
-Provides visibility into contribution and mission progress, helping users follow the journey from an initial pledge to fulfilment.
+The frontend demonstration includes contribution and mission-related workflows that allow users to explore and update the progress of community activities.
 
-6. System Architecture
+## 6. System Architecture
 
-KINDORA follows a modular architecture that separates request processing, AI integration, contributor matching and the user interface.
+KINDORA's repository contains two separate implementation paths: a self-contained frontend demonstration and a modular AI integration layer.
 
-                 COMMUNITY USER
-                       |
-                       v
-              KINDORA WEB INTERFACE
-                       |
-                       v
-               REQUEST PROCESSING
-                       |
-                       v
-               AI SERVICE LAYER
-                  /        \
-                 /          \
-          MOCK AI          AMAZON BEDROCK
-                 \          /
-                  \        /
-                       |
-                       v
-              STRUCTURED REQUEST
-                       |
-                       v
-              MISSION GENERATION
-                       |
-                       v
-             SMART MATCHING ENGINE
-                       |
-                       v
-              RANKED CONTRIBUTORS
-                       |
-                       v
-              KINDNESS CHAIN
-                       |
-                       v
-             CONTRIBUTION TRACKING
-                       |
-                       v
-               COMMUNITY IMPACT
+### A. Frontend Demonstration
 
-Architecture Components
+```text
+             COMMUNITY USER
+                    |
+                    v
+            KINDORA WEB UI
+                    |
+                    v
+           REQUEST PROCESSING
+                    |
+                    v
+           RULE-BASED PARSER
+                    |
+                    v
+          STRUCTURED REQUIREMENTS
+                    |
+                    v
+            MISSION GENERATION
+                    |
+                    v
+           MATCHING ALGORITHM
+                    |
+                    v
+          RANKED SAMPLE HELPERS
+                    |
+                    v
+          COMMUNITY WORKFLOWS
+                    |
+                    v
+          BROWSER LOCALSTORAGE
+```
 
-Component| Responsibility
-Web Interface| Request creation, wish board, gifts and missions
-AI Service Layer| Provides a unified interface for request parsing
-Mock AI| Rule-based parsing for local development
-Amazon Bedrock Adapter| AI-powered natural-language request processing
-Mission Generator| Converts structured requests into actionable missions
-Matching Engine| Scores and ranks suitable contributors
-Contribution Workflow| Supports pledges and mission progress
+The frontend contains its own demonstration logic and uses browser LocalStorage for demo data persistence.
 
-7. Technology Stack
+### B. Separate AI Integration Layer
 
-Category| Technology
-Frontend| HTML, CSS, JavaScript
-AI Integration| Amazon Bedrock
-AI SDK| AWS SDK for JavaScript
-AI Fallback| Custom rule-based parser
-Matching Algorithm| JavaScript
-Geographic Calculation| Haversine distance formula
-Development| Node.js, npm
-Version Control| Git and GitHub
+```text
+              AI SERVICE
+                  |
+          +-------+-------+
+          |               |
+          v               v
+       MOCK AI       BEDROCK AI
+          |               |
+          v               v
+    RULE-BASED       AMAZON
+     PROCESSING      BEDROCK
+          |               |
+          +-------+-------+
+                  |
+                  v
+          STRUCTURED OUTPUT
+```
 
-AWS Integration
+The AI service layer provides a common request-processing interface with separate mock and Bedrock implementations.
 
-Amazon Bedrock is used as the cloud AI integration target for natural-language request processing.
+**Implementation note:** The AI integration modules are present separately in the repository. They are not currently connected to the frontend's request-processing workflow.
 
-The Bedrock adapter uses the AWS SDK for JavaScript and the Converse API to process community requests.
+### C. Separate Backend
 
-The AI layer is designed to switch between two modes:
+The repository also contains a Node.js and Express backend with REST API routes for users, requests, donations and missions.
 
-- Mock mode: Uses the local rule-based parser.
-- Bedrock mode: Uses Amazon Bedrock for AI-based request interpretation.
+Its current data stores use in-memory Maps. The backend is separate from the frontend demonstration and does not currently provide its storage layer.
 
-This separation allows the application to remain testable during local development without making its core request-processing logic dependent on a cloud connection.
+## 7. Technology Stack
 
-AWS implementation status: The repository contains the Bedrock integration code. A live AWS connection must be configured and verified separately. Only services actually connected and demonstrated should be described as deployed AWS infrastructure.
+| Category | Technology |
+|---|---|
+| Frontend | HTML5, CSS3, JavaScript |
+| Frontend storage | Browser LocalStorage |
+| Backend | Node.js, Express.js |
+| API validation | Express Validator |
+| Authentication | JWT, bcryptjs |
+| Security middleware | Helmet, CORS |
+| AI service layer | JavaScript |
+| AI integration | Amazon Bedrock adapter |
+| AWS SDK | AWS SDK for JavaScript |
+| AI fallback | Rule-based parser |
+| Matching algorithm | JavaScript |
+| Geographic calculation | Haversine formula |
+| Version control | Git and GitHub |
 
-8. AI Implementation
+## 8. Amazon Bedrock Integration
 
-The AI architecture is modular and designed to support different request-processing providers.
+Amazon Bedrock is the cloud AI integration target included in KINDORA.
 
-Request Processing Flow
+The repository contains a separate Bedrock adapter implemented using the AWS SDK for JavaScript and the Bedrock Runtime Converse API.
 
-1. A user enters a community requirement.
-2. The AI service receives the input.
-3. The selected parser processes the request.
-4. The request is converted into structured JSON.
-5. Required items, urgency and mission types are extracted.
-6. The matching engine evaluates available contributors.
-7. Ranked matches are returned for each mission.
+The adapter is configured for the Claude 3 Haiku model:
 
-Structured Output
+`anthropic.claude-3-haiku-20240307-v1:0`
 
-The request-processing layer is designed to return data in a consistent format:
+The AI service layer is designed to support two processing modes:
 
+**Mock Mode**
+
+Uses local rule-based request processing for development and demonstration.
+
+**Bedrock Mode**
+
+Uses the Amazon Bedrock adapter to send natural-language requests to the configured model and process its response.
+
+This modular design separates request-processing logic from the selected AI provider.
+
+**Current implementation status:** The Bedrock adapter and configuration are present in the repository. A successful live AWS connection and end-to-end integration with the frontend have not been established in this submitted version.
+
+## 9. AI Implementation
+
+The repository separates AI request-processing responsibilities into individual JavaScript modules.
+
+### Request Processing Design
+
+1. A user provides a community requirement.
+2. The selected AI service receives the request.
+3. The configured parser processes the input.
+4. The processing layer produces structured request information.
+5. Required items, quantities and mission information are identified.
+6. Contributor matching can be applied to the resulting missions.
+
+### Illustrative Structured Output
+
+The following is an example of the intended structured request format:
+
+```json
 {
   "summary": "Winter support required for a community centre",
   "urgency": "high",
-  "location": {
-    "name": "Community Centre"
-  },
   "items": [
     {
       "name": "Blankets",
@@ -256,105 +319,175 @@ The request-processing layer is designed to return data in a consistent format:
       "title": "Collect winter blankets",
       "needs": "Blankets",
       "quantity": 50
-    },
-    {
-      "type": "volunteer",
-      "module": "Volunteer Connect",
-      "title": "Assist with distribution",
-      "needs": "Distribution volunteers",
-      "quantity": 5
     }
   ]
 }
+```
 
-Illustrative example of the expected request structure.
+*Illustrative example of structured request data, not a claim of a live Bedrock response.*
 
-AI Module Design
+### AI Module Responsibilities
 
-File| Responsibility
-"aiService.js"| Unified AI request-processing interface
-"mockAI.js"| Rule-based request parser
-"bedrockAI.js"| Amazon Bedrock request-processing adapter
-"config.js"| AI mode, model and AWS region configuration
-"matching.js"| Contributor scoring and mission matching
+| File | Responsibility |
+|---|---|
+| `aiService.js` | Unified AI request-processing interface |
+| `mockAI.js` | Local rule-based request parser |
+| `bedrockAI.js` | Amazon Bedrock integration adapter |
+| `config.js` | AI mode, model and AWS region configuration |
+| `matching.js` | Contributor scoring and matching |
 
-9. Matching Algorithm
+## 10. Matching Algorithm
 
 KINDORA uses a weighted scoring approach to rank potential contributors.
 
 The overall score is calculated as:
 
-Match Score =
-    (Category Compatibility × 0.40)
-  + (Distance Score × 0.30)
-  + (Availability Score × 0.20)
-  + (Reliability Score × 0.10)
+\[
+\begin{aligned}
+\text{Match Score}={}&(C\times0.40)\\
+&+(D\times0.30)\\
+&+(A\times0.20)\\
+&+(R\times0.10)
+\end{aligned}
+\]
 
-Each factor is normalised before calculating the final score.
+Where each factor is normalised before calculating the final score.
 
 The distance calculation uses the Haversine formula:
 
-a = sin²(Δlat / 2)
-  + cos(lat1) × cos(lat2) × sin²(Δlng / 2)
+\[
+a=\sin^2\left(\frac{\Delta lat}{2}\right)
+\]
 
-distance = 2R × asin(√a)
+\[
++\cos(lat_1)\cos(lat_2)
+\sin^2\left(\frac{\Delta lng}{2}\right)
+\]
 
-Where "R" represents the Earth's radius.
+\[
+d=2R\arcsin(\sqrt a)
+\]
 
-The matching engine filters unsuitable contributors, calculates scores, ranks the remaining candidates and returns the top matches for each mission.
+Where:
 
-10. Getting Started
+- \(lat_1, lat_2\) represent the latitudes.
+- \(\Delta lat\) represents the latitude difference.
+- \(\Delta lng\) represents the longitude difference.
+- \(R\) represents the Earth's radius.
+- \(d\) represents the calculated distance.
 
-Prerequisites
+The matching implementation evaluates available contributor information and ranks suitable candidates.
+
+## 11. Getting Started
+
+### Prerequisites
 
 - Git
 - Node.js
 - npm
 - A modern web browser
 
-For live Amazon Bedrock integration:
+### Clone the Repository
 
-- An AWS account with access to Amazon Bedrock
-- Appropriate IAM permissions
-- Access to the configured model in the selected AWS Region
-
-Clone the Repository
-
+```bash
 git clone https://github.com/khushi1911/Amazon_Winter_Hack.git
+```
 
+Navigate into the project:
+
+```bash
 cd Amazon_Winter_Hack
+```
 
-Run the Web Application
+### Run the Frontend Demonstration
 
-Open "Kindora.html" in a modern browser.
+Open the following file in a modern browser:
 
-The frontend includes a local demonstration workflow and can be explored without connecting to a live cloud service.
+```text
+Kindora.html
+```
 
-Configure the AI Layer
+The frontend demonstration can be explored without connecting to a live AWS service or starting the separate Express backend.
 
-The project uses environment-based configuration.
+### Run the Separate Express Backend
+
+Navigate to the backend directory:
+
+```bash
+cd backend
+```
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Configure the required environment variables according to the backend configuration.
+
+Example:
+
+```env
+PORT=5000
+JWT_SECRET=your_secret_key
+JWT_EXPIRES_IN=1d
+```
+
+Start the development server:
+
+```bash
+npm run dev
+```
+
+Alternatively:
+
+```bash
+npm start
+```
+
+The backend runs locally on:
+
+```text
+http://localhost:5000
+```
+
+### Amazon Bedrock Configuration
+
+The separate Bedrock adapter requires:
+
+- An AWS account.
+- Appropriate AWS credentials and IAM permissions.
+- Access to the configured Bedrock model.
+- The AWS region in which the model is available.
 
 Example configuration:
 
+```env
 AI_MODE=mock
 AWS_REGION=us-east-1
 BEDROCK_MODEL_ID=anthropic.claude-3-haiku-20240307-v1:0
+```
 
-For the Bedrock adapter, install its SDK dependency:
+For the Bedrock integration, the required SDK dependency is:
 
+```bash
 npm install @aws-sdk/client-bedrock-runtime
+```
 
-To select the Bedrock implementation:
+The Bedrock adapter can be configured using:
 
+```env
 AI_MODE=bedrock
+```
 
-The Bedrock integration requires valid AWS credentials and model access. Use an authorised AWS identity and never commit credentials or secret keys to the repository.
+Valid AWS credentials and model access are required for an actual Bedrock request.
 
-11. Project Structure
+Never commit AWS credentials, access keys or other secrets to the public repository.
 
+## 12. Project Structure
+
+```text
 Amazon_Winter_Hack/
-│
-├── backend/
 │
 ├── Kindora.html
 │
@@ -364,37 +497,77 @@ Amazon_Winter_Hack/
 ├── config.js
 ├── matching.js
 │
+├── backend/
+│   ├── package.json
+│   └── src/
+│       ├── server.js
+│       │
+│       ├── controllers/
+│       │   ├── donationController.js
+│       │   ├── missionController.js
+│       │   ├── requestController.js
+│       │   └── userController.js
+│       │
+│       ├── routes/
+│       │   ├── donationRoutes.js
+│       │   ├── missionRoutes.js
+│       │   ├── requestRoutes.js
+│       │   └── userRoutes.js
+│       │
+│       ├── middleware/
+│       │   └── authMiddleware.js
+│       │
+│       └── data/
+│           ├── donationStore.js
+│           ├── missionStore.js
+│           ├── requestStore.js
+│           └── userStore.js
+│
 └── README.md
+```
 
-Code Responsibilities
+## 13. Current Implementation and Limitations
 
-- "Kindora.html" — Main web application and user interface.
-- "aiService.js" — Selects the configured AI implementation.
-- "mockAI.js" — Provides local rule-based request processing.
-- "bedrockAI.js" — Implements Amazon Bedrock request processing.
-- "config.js" — Stores AI mode and model configuration.
-- "matching.js" — Implements contributor ranking and geographic distance calculations.
-- "backend/" — Backend project files.
+KINDORA is a hackathon prototype demonstrating a community-support workflow.
 
-12. Expected Community Impact
+The current implementation has the following scope:
 
-KINDORA is designed to create impact through coordinated local participation.
+- The frontend uses rule-based request processing.
+- Contributor matching uses predefined sample provider information.
+- The frontend uses browser LocalStorage for demo data.
+- The separate Express backend uses in-memory Maps.
+- The backend and frontend demonstration are not currently connected.
+- The Amazon Bedrock adapter exists as a separate integration module and has not been verified as a live end-to-end frontend integration.
+- AWS cloud deployment and persistent AWS infrastructure are not included in the submitted implementation.
 
-Area| Intended impact
-Winter assistance| Better access to blankets and warm clothing
-Food redistribution| Better coordination of surplus food contributions
-Volunteering| Easier discovery of community missions
-Local opportunities| Access to temporary paid assistance tasks
-Resource utilisation| More effective use of available donations
-Community coordination| Multiple contributors working towards one requirement
+These limitations provide opportunities for further development and integration.
 
-The platform's impact can be evaluated through metrics such as requests fulfilled, items pledged, missions completed, volunteer participation and food contributions.
+## 14. Expected Community Impact
 
-These metrics should reflect actual recorded activity rather than estimated or fabricated outcomes.
+KINDORA aims to encourage community participation through coordinated assistance.
 
-13. Security and Responsible Use
+| Area | Intended contribution |
+|---|---|
+| Winter assistance | Better coordination of blanket and warm clothing contributions |
+| Food sharing | Coordination of surplus food contributions |
+| Volunteering | Easier organisation of community-help activities |
+| Local opportunities | Visibility of temporary paid assistance tasks |
+| Resource utilisation | More effective coordination of available donations |
+| Community coordination | Multiple contributors working towards one requirement |
 
-KINDORA is designed around responsible community participation.
+Potential evaluation metrics include:
+
+- Number of requests created and fulfilled.
+- Number of donations pledged.
+- Number of missions completed.
+- Volunteer participation.
+- Food contributions coordinated.
+
+These metrics can be used to assess actual platform activity as the implementation develops.
+
+## 15. Security and Responsible Use
+
+KINDORA considers responsible community participation an important part of its design.
 
 Key considerations include:
 
@@ -402,62 +575,64 @@ Key considerations include:
 - Do not publish sensitive information about people requesting assistance.
 - Keep AWS credentials outside source control.
 - Use appropriate IAM permissions for cloud integrations.
-- Distinguish paid tasks from voluntary work.
+- Clearly distinguish paid tasks from voluntary work.
 - Obtain consent before publishing photographs or personal stories.
 - Treat contributor matching as recommendations rather than guaranteed verification of trustworthiness.
 
-14. Future Scope
+## 16. Future Scope
 
-Potential extensions include:
+Potential improvements include:
 
-- AWS Lambda-based serverless request processing.
-- API Gateway for managed application endpoints.
-- DynamoDB for persistent request and contribution records.
+- Connecting the frontend with the separate Express backend.
+- Completing and testing the live Amazon Bedrock integration.
+- AWS Lambda for serverless request processing.
+- Amazon API Gateway for managed API endpoints.
+- Amazon DynamoDB for persistent request and contribution records.
 - Amazon S3 for consent-based media storage.
 - Amazon Cognito for authentication and user management.
-- Amazon SNS for mission notifications.
+- Amazon SNS for notifications.
 - Location-aware contributor discovery.
 - Verified community organisations.
-- Consent-based community impact stories.
 - Analytics for request fulfilment and contribution trends.
+- Expansion into summer, monsoon and other seasonal community-support initiatives.
 
-These are planned extensions unless implemented and demonstrated in the submitted version.
+These are proposed extensions and are not claimed as implemented services in the current prototype.
 
-15. Hackathon Submission
+## 17. Hackathon Submission
 
-Event: Winter Hacks 2026
+**Event:** Winter Hacks 2026
 
-Organised by: WeMakeDevs
+**Organised by:** WeMakeDevs
 
-In collaboration with: AWS Builder Center
+**In collaboration with:** AWS Builder Center
 
-Theme: Winter and the festive season
+**Project:** KINDORA – AI-Powered Community Assistance & Winter Support Platform
 
-Project: KINDORA — AI-Powered Community Assistance Platform
+**GitHub Repository:**  
+https://github.com/khushi1911/Amazon_Winter_Hack
 
-Repository: https://github.com/khushi1911/Amazon_Winter_Hack
+**Demo Video:** [(https://youtu.be/gMo07VwaFfk?si=Nbfy3b79w5DfXbBe)]
 
-Demo Video: [ADD YOUTUBE DEMO LINK]
+## 18. Team
 
-16. Team
+**Team Name:** [frostbytes]
 
-Team Name: [ADD TEAM NAME]
+| Team Member | Contribution |
+|---|---|
+| [Bibi Khudaijatul Kubra] | [Frontend/Ul] |
+| [Janvi Signh] | [Backend/database] |
+| [Hansika Sinha] | [Al and smart matching] |
+| [Khushi Kumari] | [Maps, integrations and testing] |
 
-Team Member| Contribution
-[Member 1]| [Contribution]
-[Member 2]| [Contribution]
-[Member 3]| [Contribution]
-[Member 4]| [Contribution]
+## 19. Tools and Acknowledgements
 
-17. Tools and Acknowledgements
+**AI-assisted development tools:** [Claude, node.js ,javascript]
 
-AI-assisted development tools: [LIST THE AI CODING TOOLS ACTUALLY USED]
-
-Third-party libraries, frameworks, assets and external resources are used in accordance with their respective licences. Relevant attributions should be included with the corresponding resources.
+Third-party libraries, frameworks, assets and external resources are used in accordance with their respective licences.
 
 ---
 
-Our Vision
+## Our Vision
 
 We believe meaningful community support does not have to come from one person.
 
@@ -467,4 +642,4 @@ Individually, these contributions may seem small. Together, they can fulfil a mu
 
 KINDORA turns individual acts of kindness into a coordinated community effort.
 
-One need. Many helping hands. One stronger community.
+**One need. Many helping hands. One stronger community.**
