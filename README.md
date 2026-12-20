@@ -626,7 +626,18 @@ https://github.com/khushi1911/Amazon_Winter_Hack
 
 ## 19. Tools and Acknowledgements
 
-**AI-assisted development tools:** [ Leaflet, OpenStreetMap, Nominatim, Claude, node.js ,javascript, html]
+**AI-assisted development tools:**   
+⁠•⁠  Language: Python, html
+•⁠  ⁠Data Processing: Pandas, NumPy
+•⁠  ⁠Machine Learning: XGBoost, Scikit-learn (Isolation Forest)
+•⁠  ⁠Backend: FastAPI
+•⁠  ⁠Database: SQLite
+•⁠  ⁠Frontend & Dashboard: Streamlit, Plotly
+•⁠  ⁠Cloud Platform: AWS (credits redeemed; deployment planned)
+•⁠  ⁠Version Control: Git, GitHub
+•⁠  ⁠Development Environment: VS Code / Jupyter Notebook
+•⁠  Maps and Integration: Leaflet, OpenStreetMap, Nominatim,
+•  Claude
 
 Third-party libraries, frameworks, assets and external resources are used in accordance with their respective licences.
 
