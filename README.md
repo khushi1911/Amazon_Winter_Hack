@@ -13,7 +13,7 @@ AI-Powered Community Assistance & Winter Support Platform
   <img src="https://img.shields.io/badge/Status-Hackathon%20Project-purple" alt="Hackathon Project" />
 </p>
 
-# ❄️ KINDORA
+#  KINDORA
 
 ### AI-Powered Community Assistance & Winter Support Platform
 
@@ -619,14 +619,14 @@ https://github.com/khushi1911/Amazon_Winter_Hack
 
 | Team Member | Contribution |
 |---|---|
-| [Bibi Khudaijatul Kubra] | [Frontend/Ul] |
-| [Janvi Signh] | [Backend/database] |
-| [Hansika Sinha] | [Al and smart matching] |
-| [Khushi Kumari] | [Maps, integrations and testing] |
+| Bibi Khudaijatul Kubra | Frontend/UI|
+| Janvi Sharma | Backend/database |
+| Hansika Sinha | Al and smart matching |
+| Khushi Kumari | Maps, integrations and testing |
 
 ## 19. Tools and Acknowledgements
 
-**AI-assisted development tools:** [Claude, node.js ,javascript]
+**AI-assisted development tools:** [ Leaflet, OpenStreetMap, Nominatim, Claude, node.js ,javascript, html]
 
 Third-party libraries, frameworks, assets and external resources are used in accordance with their respective licences.
 
